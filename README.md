@@ -60,4 +60,4 @@ Platform prompts are documented in [`docs/platform-prompts.md`](docs/platform-pr
 
 ## License
 
-MIT
+MITNC-1.0 (MIT + No Claude)

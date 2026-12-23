@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="desk" content="__SESSION__"><title>Sayori · 片场手记</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body>
+<header><div class="wrap bar"><div class="logo"><i>✦</i> Sayori <b>片场手记</b></div><a href="/matrix/">分发矩阵</a><nav><button data-tab="edit" class="on">做视频</button><button data-tab="ideas">找选题</button><button data-tab="history">看反馈</button><button data-tab="settings">设置</button></nav><small id="gate"></small></div></header>
+<main class="wrap">
+<div id="status" role="status" hidden></div>
+<section id="edit">
+<div class="intro bar"><div><div class="eyebrow">LOCAL STUDIO　 /　 素材收件箱</div><h1>这次想给玩家看什么？</h1></div><div class="bar"><button id="new">写一条</button><button id="scan">扫描目录</button><button id="pick" class="primary">＋ 导入素材</button></div></div>
+<div id="drop"><strong>把剪映导出的视频拖到这里，可附同名 TXT 和 SRT</strong>　<span>只复制到这台电脑。大文件建议直接导出到收件箱</span><br><span id="folder"></span></div>
+<input type="file" id="files" accept=".srt,.txt,.mp4,.mov,.m4v,.webm,.mkv" multiple hidden>
+<div class="bar switch"><select id="list" aria-label="当前素材"></select><small id="jobstate"></small><button id="save">保存修改</button></div>
+<div id="empty" class="card" hidden><h2>从一段录屏开始</h2><p>选一个视频，写下「做了什么，结果发生了什么」，就能生成平台草稿。英文可用英文字幕或可选模型补充。已有字幕也可以直接用</p><button data-tab="ideas">从已有选题开始 →</button></div>
+<div id="workspace" class="cols" hidden>
+<div>
+<article class="card" id="videoCard">
+<div class="bar spread"><h3>实机预览</h3><small id="filmInfo"></small></div>
+<video id="player" controls preload="metadata" playsinline></video>
+<div class="bar"><button id="inspect">提取封面与静音点</button><button id="speech">语音转字幕</button><button id="plan">按字幕选段</button></div>
+<div id="frames"></div><div id="quiet"></div>
+<details><summary>和 AI 一起剪 · 无需 API</summary>
+<p class="dim">先提取封面，再导出协作包。内含抽帧、字幕、部分文案和时间码，无原片。先检查未公开内容，再自行发送给剪辑搭档</p>
+<button id="kit">下载协作包 ↓</button>
+<label>贴回剪辑方案<textarea id="proposal" placeholder="只粘贴返回的 JSON，不含额外说明" rows="3"></textarea></label>
+<button id="accept">预填时间段，不剪片</button></details>
+<details id="rough"><summary>给剪映的粗剪和时间线</summary>
+<p class="dim" id="planNote">按播放顺序填原片的起止秒数，每行一段，例如 1.5, 6.8</p><textarea rows="3" id="ranges" aria-label="片段区间"></textarea>
+<div class="bar"><button id="markin">记起点</button><button id="markout">记终点</button><button class="primary" id="cut">生成粗剪 MP4</button></div>
+<div id="outputs"></div><small>保留原片。要发布粗剪，请先在剪映核对并导出成片，再用新文件生成草稿</small></details>
+</article>
+<div class="card" id="attach"><div class="bar"><select aria-label="选择收件箱视频" id="others"></select><button id="bind">绑定已导入视频</button></div></div>
+<div class="card">
+<div class="eyebrow">01　/　SOURCE</div><h2>只写一次</h2>
+<label>这条内容的标题<input data-key="title" placeholder="碰到门边的伞之后"></label>
+<label>这次实际发生了什么<textarea data-key="fact" rows="4" placeholder="写一两句实机事实，或直接使用字幕"></textarea></label>
+<label>想听玩家说什么<input data-key="ask" placeholder="背上包以后，你还会停下来看看伞吗？"></label>
+<details><summary>作品名、链接、英文和取舍</summary>
+<div class="pair"><label>中文作品名<input data-key="zh"></label><label>英文作品名<input data-key="en"></label></div>
+<label>中文入口<input data-key="cn" placeholder="https://"></label><label>英文入口<input data-key="url" placeholder="https://"></label>
+<label>itch 项目标识<input data-key="slug"></label><label>取舍与限制<textarea data-key="trade"></textarea></label>
+<label>英文标题<input data-key="titleEN"></label><label>英文事实<textarea data-key="factEN" rows="4"></textarea></label>
+<label>英文提问<input data-key="askEN"></label><label>英文取舍<textarea data-key="tradeEN"></textarea></label>
+<label>拍摄备忘（不进平台正文）<textarea data-key="shot"></textarea></label></details>
+<details><summary id="subLabel">字幕</summary><label>中文 SRT 或分行文本<textarea data-key="sub" rows="6"></textarea></label><label>英文 SRT 或分行文本<textarea data-key="subEN" rows="5"></textarea></label></details>
+</div>
+</div>
+<div>
+<div class="card"><div class="eyebrow">02　/　DRAFTS</div><div class="bar spread"><h2>分平台改写</h2><span id="model"></span></div>
+<div id="quick" class="checks"></div><details><summary>更多平台</summary><div id="more" class="checks"></div></details>
+<label class="tick"><input type="checkbox" id="ai">这次让模型改写或选段</label><small id="aiInfo"></small>
+<div class="bar pad"><button id="gen" class="primary">生成所选草稿</button><button id="bundle">下载待审包 ↓</button></div>
+</div>
+<article class="card"><div class="eyebrow">03　/　REVIEW</div><h2>一篇一篇过</h2>
+<div id="draftTabs" class="bar tabs"></div><div id="reviewEmpty">先写一件真实发生的事，再选择平台生成草稿</div>
+<div id="editor" hidden>
+<label id="titleLabel">标题<textarea id="dt" rows="2"></textarea></label><label>正文<textarea id="body" rows="9"></textarea></label>
+<div class="bar spread"><small id="size"></small><button id="copy">复制此稿</button></div>
+<p id="notes" class="hint"></p>
+<div id="yt" hidden><label>YouTube 可见性<select id="privacy"><option value="private">私人</option><option value="unlisted">不公开列出</option><option value="public">公开</option></select></label>
+<div class="pair"><label>专为儿童制作<select id="kids"><option value="">请核对</option><option value="y">是</option><option value="n">否</option></select></label>
+<label>需披露的合成内容<select id="synthetic"><option value="">请核对</option><option value="y">有</option><option value="n">无</option></select></label></div></div>
+<div id="route" class="dim"></div><div class="bar pad"><button id="review" class="primary">查看最终预览</button><a id="open" target="_blank" rel="noreferrer">手动投稿 ↗</a></div>
+<details><summary>登记已手动发布的链接</summary><input id="manualUrl" aria-label="公开链接" placeholder="粘贴已发布的网址"><button id="manual">登记，不发送</button></details>
+</div></article>
+</div></div>
+</section>
+<section id="ideas" hidden><div class="intro"><div class="eyebrow">IDEAS　/　选题</div><h1>从反馈里找下一条</h1><p>推荐理由来自本机已有的数据。选题是拍摄假设，录到之后再补事实</p></div>
+<div class="bar pad"><button id="refresh" class="primary">刷新公开来源</button><button class="csvbtn">导入平台 CSV</button><span id="last"></span></div><div id="errors" class="dim"></div>
+<div class="pair" id="cards"></div><h2 id="topicTitle"></h2><input id="filter" type="search" placeholder="搜作品、机制和问题" aria-label="搜索选题"><div class="pair" id="bank"></div>
+</section>
+<section id="history" hidden><div class="intro"><div class="eyebrow">FOLLOW UP　/　复盘</div><h1>这次有人想玩了吗？</h1></div>
+<div class="card"><h2>发布与复盘日</h2><div id="sent"></div>
+<details id="track"><summary>补一次反馈</summary>
+<label>已登记稿件<select id="postkey"></select></label>
+<label>统计窗口<select id="window"><option value="d7">D7 · 七日累计</option><option value="d2">D2 · 两日累计</option><option value="d28">D28 · 四周累计</option><option value="lifetime">截至今天的累计</option></select></label>
+<div class="pair" id="metrics"></div>
+<p class="dim">只录已核实的数值。空白不改旧值，0 代表确实为零。按实际对外发布日算窗口，表中日期以登记时间估算，私人上传不能当作公开首发</p>
+<button id="record" class="primary">更新复盘与选题</button></details></div><div class="card"><div class="bar spread"><h2>采集到的内容</h2><div class="bar"><button class="csvbtn">导入 CSV</button><a href="/api/history.csv" download>历史快照 ↓</a></div></div><p class="dim">同稿按最近一次显示，空格代表未知。YouTube API 原始值只在本次运行中显示，不计入推荐或导出</p>
+<div class="bar"><input type="search" id="search" placeholder="筛选标题、平台或窗口" aria-label="筛选历史"></div><div id="rows"></div></div></section>
+<section id="settings" hidden><div class="intro"><div class="eyebrow">SETUP　/　自动化</div><h1>让重复的事自己跑</h1></div>
+<div class="cols"><article class="card"><h2>剪映收件箱</h2><p class="dim" id="fullpath"></p><p>将这个路径设置为剪映导出目录，或在 local.env 里填你常用的目录。新视频与同名 .txt、.srt、.en.srt 一起读取</p>
+<label class="tick"><input type="checkbox" id="auto">每 15 秒扫描并生成离线草稿，同步导入 metrics-*.csv</label>
+<h3>默认平台</h3><div id="defaults" class="checks"></div><h3>运行时每天同步一次</h3>
+<div class="checks" id="sources"><label><input type="checkbox" value="blog">博客 RSS</label><label><input type="checkbox" value="github">GitHub</label><label><input type="checkbox" value="youtube">YouTube API</label></div>
+<p class="dim">自动同步只读公开来源，YouTube 需要 YOUTUBE_API_KEY。手动刷新默认读博客与 GitHub。B 站等平台请导出 CSV 后导入</p>
+<button id="prefs" class="primary">保存设置</button></article>
+<div><article class="card"><h2>接入情况</h2><div id="health"></div><p class="dim">只检查配置是否存在，不会尝试登录。先使用离线模式，确需直发时再按 docs/local-channels.md 配置。账号标签由你指定，请和授权账户核对</p></article>
+<article class="card"><h2>从上一版迁入</h2><p>旧工作台点「备份」，再在这里选择 JSON。会带入源稿、手改文案和有数值的复盘窗口，旧版 CSV 也可单独导入。也支持已有 n8n 源稿 JSON</p><button id="import">导入源稿或备份</button><input id="old" type="file" hidden accept=".json"><input id="csvfile" type="file" hidden accept=".csv,.tsv"><p class="dim">数据保存在 data 文件夹。关掉程序再备份，授权文件请单独妥善保管</p></article></div></div></section>
+<footer>Sayori Content Publisher · 2.0　 /　 本机工作区　·　所有投稿须人工确认</footer>
+</main>
+<dialog id="dialog"><div class="eyebrow">FINAL CHECK　 /　单平台确认</div><h2 id="dest"></h2><p id="desc"></p><div id="preview"></div><label class="tick"><input type="checkbox" id="confirm">已核对账号、可见性、原片、署名及平台声明，允许发送这一份</label><label id="prompt"></label><input id="code" autocomplete="off" aria-label="手输确认码"><div class="bar spread"><button id="cancel">返回修改</button><button id="send" disabled>确认发送</button></div></dialog>
+</body></html>

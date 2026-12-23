@@ -3,3 +3,27 @@
 node_modules/
 *.log
 execution*.json
+
+# Local Studio — never commit a working directory or account material
+__pycache__/
+*.py[cod]
+/data/
+/inbox/
+/personal/
+/tools/
+local.env
+*.env
+client_secret*.json
+*.sqlite*
+*.mp4
+*.mov
+*.m4v
+*.mkv
+*.webm
+*.srt
+*.zip
+*.csv
+先看这里.txt
+Sayori-Matrix*.json
+Sayori-Matrix*.html
+*.ics
